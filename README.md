@@ -7,14 +7,14 @@ A cutting-edge desktop automation system that combines gesture recognition, voic
 ## 🌟 Features
 
 ### 🤖 **Agentic AI Integration**
-- **Voice-Activated AI Assistant**: Say "hey jarvis" to activate voice commands
+- **Voice-Activated AI Assistant**: `Agentic-AI/agent_cmds.py` is configured to listen for the wake phrase "hey jarvis" (needs a microphone, the Python packages listed below and an Ollama model; not verified end to end)
 - **Desktop Automation**: Take screenshots, open applications, control system settings
 - **Natural Language Processing**: Understand and execute complex commands
 - **Persistent Console Interface**: Interactive AI agent with real-time feedback
 
 ### 🖐️ **Advanced Gesture Recognition**
 - **8 Gesture Types**: Up, Down, Left, Right, Stop, Undo, Redo, None
-- **Machine Learning Model**: Trained on 750+ gesture samples
+- **Machine Learning Model**: Trained on 654 gesture samples (the `DATA/` folder in this repository)
 - **Real-time Processing**: Instant gesture recognition and response
 - **Customizable Mappings**: Configurable key bindings for each gesture
 
@@ -29,6 +29,63 @@ A cutting-edge desktop automation system that combines gesture recognition, voic
 - **Real-time Feedback**: Live gesture detection and status updates
 - **Process Management**: Start/stop individual components
 - **Professional UI**: Clean, modern interface with dark theme
+
+## Architecture
+
+```mermaid
+flowchart LR
+    browser["Browser UI<br/>templates/index.html + js/script.js"]
+    subgraph web["FastAPI app on 127.0.0.1:5000"]
+        app["app.py<br/>routes and process manager"]
+        guard["webguard.py<br/>Host/Origin check,<br/>input validation"]
+    end
+    subgraph gest["virtual-controlls/adaptive-ai"]
+        collect["collect_gestures.py"]
+        train["train.py"]
+        predict["predict_live.py"]
+        core["gesture_core.py<br/>GestureDecider, load_samples,<br/>resolve_key"]
+    end
+    subgraph ctl["virtual-controlls"]
+        air["air-controller.py"]
+        mouse["edu-hcare.py<br/>mouse controller"]
+    end
+    subgraph agent["Agentic-AI"]
+        cmds["agent_cmds.py<br/>voice agent"]
+        safety["safety.py<br/>Unsafe checks"]
+    end
+    data[("DATA/ gesture samples")]
+    models[("models/ gesture_model_v2.joblib,<br/>gesture_model.pkl, scaler.pkl")]
+    cfg[("custom_gestures.json,<br/>key_mappings.json")]
+    ollama["Ollama chat API<br/>localhost 11434"]
+    os_in["Keyboard and mouse input<br/>pyautogui, autopy"]
+    browser -->|"HTTP JSON"| app
+    app --- guard
+    app -->|"subprocess.Popen"| collect
+    app -->|"subprocess.Popen"| predict
+    app -->|"subprocess.Popen"| air
+    app -->|"subprocess.Popen"| mouse
+    app -->|"subprocess.Popen"| cmds
+    app <-->|"read and write"| cfg
+    collect --> data
+    data --> train
+    train --> models
+    models --> predict
+    core -.-> train
+    core -.-> predict
+    cfg --> predict
+    predict --> os_in
+    air --> os_in
+    mouse --> os_in
+    cmds --> safety
+    cmds -->|"requests.post"| ollama
+    cmds -->|"validated tool actions"| os_in
+```
+
+- **Web app and guard:** `app.py` (routes such as `/start_prediction`, `/start_training`, `/start_air_controller`, `/open_agent`, `/update_mapping`) and `webguard.py` (loopback Host check, cross-site Origin check, gesture-name and key-combo validation). UI is in `templates/`.
+- **Gesture pipeline:** `virtual-controlls/adaptive-ai/` (`collect_gestures.py` writes `DATA/`, `train.py` writes `models/gesture_model_v2.joblib`, `predict_live.py` runs the webcam loop and presses keys, `gesture_core.py` holds `GestureDecider`).
+- **Controllers:** `virtual-controlls/air-controller.py` and `virtual-controlls/edu-hcare.py`, started as separate processes by `app.py`.
+- **Voice agent:** `Agentic-AI/agent_cmds.py` (speech recognition, "hey jarvis" wake phrase, tool calls) with input validation in `Agentic-AI/safety.py`; the model is served by Ollama (`Agentic-AI/Modelfile`).
+- **State files:** `virtual-controlls/adaptive-ai/custom_gestures.json` and `key_mappings.json`, read and written by the web app.
 
 ## 🛠️ Installation
 
@@ -99,6 +156,9 @@ A cutting-edge desktop automation system that combines gesture recognition, voic
   - 🚫 **None**: No action
 
 #### **Voice AI Assistant**
+
+> **Voice features need files that are not in this repository.** `app.py` launches `Agentic-AI/final-model.py` (voice commands) and `Agentic-AI/simple_voice_typing.py` (voice typing), and expects a Vosk model folder at `Agentic-AI/vosk-model-small-en-us-0.15/` and a `Agentic-AI/commands.json` file. None of these are included, so the voice-command and voice-typing buttons will not work until you add them. Only `Agentic-AI/agent_cmds.py` (the console agent) is included.
+
 - **Activate**: Click "Call Agent (Opens Console)"
 - **Wake Word**: Say "hey jarvis" to activate
 - **Commands**: 
@@ -134,7 +194,6 @@ HandsFree/
 │   │   ├── models/            # Trained ML models
 │   │   └── collect_gestures.py # Data collection tool
 │   └── air-controller.py      # Gaming controller
-└── mediapipe_env/              # Virtual environment
 ```
 
 ## 🔧 Configuration
