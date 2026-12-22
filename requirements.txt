@@ -1,0 +1,21 @@
+fastapi>=0.115
+uvicorn>=0.30
+httpx>=0.27  # tests (TestClient)
+opencv-python>=4.8.0
+opencv-contrib-python>=4.8.0  # Additional OpenCV features
+mediapipe>=0.10.0
+numpy>=1.24.0
+scikit-learn==1.6.1  # the bundled .pkl models were saved with 1.6.1; other versions warn or misbehave
+joblib>=1.3.0
+pyautogui>=0.9.54
+autopy>=4.0.0  # only air-controller.py; needs a build toolchain and may not install on new Pythons
+pygame>=2.5.0  # For VR game interactions
+pynput>=1.7.6  # For advanced keyboard/mouse control
+psutil>=5.9.0  # For process management
+
+# Voice recognition and control dependencies
+vosk>=0.3.45  # Speech recognition
+sounddevice>=0.4.6  # Audio capture
+pyttsx3>=2.90  # Text-to-speech
+keyboard>=0.13.5  # Keyboard simulation
+pytest>=8  # tests
