@@ -1,6 +1,6 @@
 # HandsFree
 
-Desktop control by hand gestures (MediaPipe hand landmarks plus a scikit-learn classifier), optional voice commands, and an optional local-LLM desktop agent (Ollama), started from a FastAPI control panel. Formerly named Paraso.
+Desktop control by hand gestures (MediaPipe hand landmarks plus a scikit-learn classifier), optional voice commands, and an optional local-LLM desktop agent (Ollama), started from a FastAPI control panel.
 
 ## What works and what is unverified
 
@@ -158,10 +158,6 @@ virtual-controlls/
 - The `GestureDecider` thresholds were chosen by reasoning, not tuned on live use.
 - Hardware-only scripts (`air-controller.py`, `edu-hcare.py`) and the Ollama agent are unverified.
 
-## Origin and credits
-
-HandsFree began as a team project, Codekrafters, for the Hackademia 2025 hackathon hosted by National College Jayanagar; team captain @vigneshbs33. The original repository is [vigneshbs33/29-Codekrafters](https://github.com/vigneshbs33/29-Codekrafters). This repository is maintained by @umangjzx, who evaluated the gesture model, hardened the app, ported Flask to FastAPI and added the tests.
-
 ## License
 
-No license file is included in this repository. The original project was developed for the Hackathon above.
+No license file is included in this repository.
