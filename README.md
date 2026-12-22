@@ -30,6 +30,63 @@ A cutting-edge desktop automation system that combines gesture recognition, voic
 - **Process Management**: Start/stop individual components
 - **Professional UI**: Clean, modern interface with dark theme
 
+## Architecture
+
+```mermaid
+flowchart LR
+    browser["Browser UI<br/>templates/index.html + js/script.js"]
+    subgraph web["FastAPI app on 127.0.0.1:5000"]
+        app["app.py<br/>routes and process manager"]
+        guard["webguard.py<br/>Host/Origin check,<br/>input validation"]
+    end
+    subgraph gest["virtual-controlls/adaptive-ai"]
+        collect["collect_gestures.py"]
+        train["train.py"]
+        predict["predict_live.py"]
+        core["gesture_core.py<br/>GestureDecider, load_samples,<br/>resolve_key"]
+    end
+    subgraph ctl["virtual-controlls"]
+        air["air-controller.py"]
+        mouse["edu-hcare.py<br/>mouse controller"]
+    end
+    subgraph agent["Agentic-AI"]
+        cmds["agent_cmds.py<br/>voice agent"]
+        safety["safety.py<br/>Unsafe checks"]
+    end
+    data[("DATA/ gesture samples")]
+    models[("models/ gesture_model_v2.joblib,<br/>gesture_model.pkl, scaler.pkl")]
+    cfg[("custom_gestures.json,<br/>key_mappings.json")]
+    ollama["Ollama chat API<br/>localhost 11434"]
+    os_in["Keyboard and mouse input<br/>pyautogui, autopy"]
+    browser -->|"HTTP JSON"| app
+    app --- guard
+    app -->|"subprocess.Popen"| collect
+    app -->|"subprocess.Popen"| predict
+    app -->|"subprocess.Popen"| air
+    app -->|"subprocess.Popen"| mouse
+    app -->|"subprocess.Popen"| cmds
+    app <-->|"read and write"| cfg
+    collect --> data
+    data --> train
+    train --> models
+    models --> predict
+    core -.-> train
+    core -.-> predict
+    cfg --> predict
+    predict --> os_in
+    air --> os_in
+    mouse --> os_in
+    cmds --> safety
+    cmds -->|"requests.post"| ollama
+    cmds -->|"validated tool actions"| os_in
+```
+
+- **Web app and guard:** `app.py` (routes such as `/start_prediction`, `/start_training`, `/start_air_controller`, `/open_agent`, `/update_mapping`) and `webguard.py` (loopback Host check, cross-site Origin check, gesture-name and key-combo validation). UI is in `templates/`.
+- **Gesture pipeline:** `virtual-controlls/adaptive-ai/` (`collect_gestures.py` writes `DATA/`, `train.py` writes `models/gesture_model_v2.joblib`, `predict_live.py` runs the webcam loop and presses keys, `gesture_core.py` holds `GestureDecider`).
+- **Controllers:** `virtual-controlls/air-controller.py` and `virtual-controlls/edu-hcare.py`, started as separate processes by `app.py`.
+- **Voice agent:** `Agentic-AI/agent_cmds.py` (speech recognition, "hey jarvis" wake phrase, tool calls) with input validation in `Agentic-AI/safety.py`; the model is served by Ollama (`Agentic-AI/Modelfile`).
+- **State files:** `virtual-controlls/adaptive-ai/custom_gestures.json` and `key_mappings.json`, read and written by the web app.
+
 ## 🛠️ Installation
 
 ### Prerequisites
