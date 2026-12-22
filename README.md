@@ -7,14 +7,14 @@ A cutting-edge desktop automation system that combines gesture recognition, voic
 ## 🌟 Features
 
 ### 🤖 **Agentic AI Integration**
-- **Voice-Activated AI Assistant**: Say "hey jarvis" to activate voice commands
+- **Voice-Activated AI Assistant**: `Agentic-AI/agent_cmds.py` is configured to listen for the wake phrase "hey jarvis" (needs a microphone, the Python packages listed below and an Ollama model; not verified end to end)
 - **Desktop Automation**: Take screenshots, open applications, control system settings
 - **Natural Language Processing**: Understand and execute complex commands
 - **Persistent Console Interface**: Interactive AI agent with real-time feedback
 
 ### 🖐️ **Advanced Gesture Recognition**
 - **8 Gesture Types**: Up, Down, Left, Right, Stop, Undo, Redo, None
-- **Machine Learning Model**: Trained on 750+ gesture samples
+- **Machine Learning Model**: Trained on 654 gesture samples (the `DATA/` folder in this repository)
 - **Real-time Processing**: Instant gesture recognition and response
 - **Customizable Mappings**: Configurable key bindings for each gesture
 
@@ -156,6 +156,9 @@ flowchart LR
   - 🚫 **None**: No action
 
 #### **Voice AI Assistant**
+
+> **Voice features need files that are not in this repository.** `app.py` launches `Agentic-AI/final-model.py` (voice commands) and `Agentic-AI/simple_voice_typing.py` (voice typing), and expects a Vosk model folder at `Agentic-AI/vosk-model-small-en-us-0.15/` and a `Agentic-AI/commands.json` file. None of these are included, so the voice-command and voice-typing buttons will not work until you add them. Only `Agentic-AI/agent_cmds.py` (the console agent) is included.
+
 - **Activate**: Click "Call Agent (Opens Console)"
 - **Wake Word**: Say "hey jarvis" to activate
 - **Commands**: 
@@ -191,7 +194,6 @@ HandsFree/
 │   │   ├── models/            # Trained ML models
 │   │   └── collect_gestures.py # Data collection tool
 │   └── air-controller.py      # Gaming controller
-└── mediapipe_env/              # Virtual environment
 ```
 
 ## 🔧 Configuration
